@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ meeting.title }} - Meeting Details</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 1000px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      .back-link {
+        display: inline-block;
+        margin-bottom: 30px;
+        padding: 12px 24px;
+        background: #667eea;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s;
+      }
+
+      .back-link:hover {
+        background: #5568d3;
+        transform: translateX(-5px);
+      }
+
+      .back-link::before {
+        content: "← ";
+      }
+
+      h1 {
+        color: #333;
+        margin-bottom: 10px;
+        font-size: 32px;
+      }
+
+      .meeting-meta {
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 16px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #e9ecef;
+      }
+
+      .meeting-meta::before {
+        content: "📅 ";
+        font-size: 18px;
+      }
+
+      .section {
+        margin-bottom: 40px;
+      }
+
+      .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 3px solid #667eea;
+      }
+
+      .section-icon {
+        font-size: 28px;
+        margin-right: 15px;
+      }
+
+      .section-title {
+        color: #333;
+        font-size: 24px;
+        font-weight: bold;
+      }
+
+      .summary-box {
+        background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+        padding: 25px;
+        border-radius: 10px;
+        border-left: 5px solid #ffc107;
+        line-height: 1.8;
+        font-size: 17px;
+        color: #333;
+        box-shadow: 0 3px 10px rgba(255, 193, 7, 0.2);
+      }
+
+      .summary-box::before {
+        content: "💡 ";
+        font-size: 20px;
+        margin-right: 5px;
+      }
+
+      .transcript-box {
+        background: #f8f9fa;
+        padding: 25px;
+        border-radius: 10px;
+        border-left: 5px solid #667eea;
+        line-height: 1.8;
+        font-size: 16px;
+        color: #333;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+
+      .highlight-badge {
+        display: inline-block;
+        background: #ffc107;
+        color: #333;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .actions {
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 2px solid #e9ecef;
+        display: flex;
+        gap: 15px;
+        flex-wrap: wrap;
+      }
+
+      .action-button {
+        display: inline-block;
+        padding: 12px 24px;
+        background: #28a745;
+        color: white;
+        text-decoration: none;
+        border-radius: 8px;
+        font-weight: bold;
+        transition: all 0.3s;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+      }
+
+      .action-button:hover {
+        background: #218838;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+      }
+
+      .action-button.secondary {
+        background: #6c757d;
+      }
+
+      .action-button.secondary:hover {
+        background: #5a6268;
+      }
+
+      @media print {
+        .back-link,
+        .actions {
+          display: none;
+        }
+
+        body {
+          background: white;
+        }
+
+        .container {
+          box-shadow: none;
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <a href="/" class="back-link">Back to Home</a>
+
+      <h1>{{ meeting.title }}</h1>
+      <div class="meeting-meta">{{ meeting.created_at }}</div>
+
+      <!-- Summary Section -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">✨</span>
+          <h2 class="section-title">AI-Generated Summary</h2>
+        </div>
+        <span class="highlight-badge">KEY HIGHLIGHTS</span>
+        <div class="summary-box">{{ meeting.summary }}</div>
+      </div>
+
+      <!-- Transcript Section -->
+      <div class="section">
+        <div class="section-header">
+          <span class="section-icon">📝</span>
+          <h2 class="section-title">Full Transcript</h2>
+        </div>
+        <div class="transcript-box">{{ meeting.transcript }}</div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="actions">
+        <button class="action-button" onclick="window.print()">
+          🖨️ Print / Save as PDF
+        </button>
+        <button class="action-button secondary" onclick="copyToClipboard()">
+          📋 Copy Transcript
+        </button>
+      </div>
+    </div>
+
+    <script>
+      function copyToClipboard() {
+        const transcript =
+          document.querySelector(".transcript-box").textContent;
+
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(transcript).then(
+            function () {
+              showNotification("✓ Transcript copied to clipboard!", "success");
+            },
+            function () {
+              showNotification("✗ Failed to copy transcript", "error");
+            }
+          );
+        } else {
+          // Fallback for older browsers
+          const textArea = document.createElement("textarea");
+          textArea.value = transcript;
+          document.body.appendChild(textArea);
+          textArea.select();
+          try {
+            document.execCommand("copy");
+            showNotification("✓ Transcript copied to clipboard!", "success");
+          } catch (err) {
+            showNotification("✗ Failed to copy transcript", "error");
+          }
+          document.body.removeChild(textArea);
+        }
+      }
+
+      function showNotification(message, type) {
+        // Create notification element
+        const notification = document.createElement("div");
+        notification.textContent = message;
+        notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 25px;
+                border-radius: 8px;
+                font-weight: bold;
+                z-index: 10000;
+                animation: slideIn 0.3s ease;
+                box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            `;
+
+        if (type === "success") {
+          notification.style.background = "#28a745";
+          notification.style.color = "white";
+        } else {
+          notification.style.background = "#dc3545";
+          notification.style.color = "white";
+        }
+
+        document.body.appendChild(notification);
+
+        // Remove after 3 seconds
+        setTimeout(() => {
+          notification.style.animation = "slideOut 0.3s ease";
+          setTimeout(() => {
+            document.body.removeChild(notification);
+          }, 300);
+        }, 3000);
+      }
+
+      // Add animation styles
+      const style = document.createElement("style");
+      style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOut {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+      document.head.appendChild(style);
+    </script>
+  </body>
+</html>

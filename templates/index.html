@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meeting Productivity Enhancer</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        padding: 20px;
+      }
+
+      .container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      }
+
+      h1 {
+        color: #333;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 32px;
+      }
+
+      .subtitle {
+        text-align: center;
+        color: #666;
+        margin-bottom: 40px;
+        font-size: 16px;
+      }
+
+      .upload-section {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 10px;
+        margin-bottom: 50px;
+      }
+
+      .form-group {
+        margin-bottom: 25px;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: bold;
+        color: #555;
+        font-size: 15px;
+      }
+
+      input[type="text"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+      }
+
+      input[type="text"]:focus {
+        outline: none;
+        border-color: #667eea;
+      }
+
+      input[type="file"] {
+        width: 100%;
+        padding: 12px;
+        border: 2px dashed #ddd;
+        border-radius: 8px;
+        font-size: 16px;
+        background: white;
+        cursor: pointer;
+      }
+
+      input[type="file"]:hover {
+        border-color: #667eea;
+      }
+
+      .file-hint {
+        font-size: 13px;
+        color: #666;
+        margin-top: 5px;
+      }
+
+      button {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+
+      button:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+      }
+
+      button:active:not(:disabled) {
+        transform: translateY(0);
+      }
+
+      button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Loading Overlay */
+      .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.7);
+        z-index: 9999;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .loading-overlay.show {
+        display: flex;
+      }
+
+      .loading-content {
+        background: white;
+        padding: 40px;
+        border-radius: 15px;
+        text-align: center;
+        max-width: 400px;
+      }
+
+      .spinner {
+        width: 60px;
+        height: 60px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #667eea;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 20px;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      .loading-text {
+        font-size: 18px;
+        color: #333;
+        font-weight: bold;
+        margin-bottom: 10px;
+      }
+
+      .loading-subtext {
+        font-size: 14px;
+        color: #666;
+      }
+
+      /* Error Message */
+      .error-message {
+        display: none;
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border-left: 4px solid #dc3545;
+        margin-bottom: 20px;
+        animation: slideDown 0.3s ease;
+      }
+
+      .error-message.show {
+        display: block;
+      }
+
+      @keyframes slideDown {
+        from {
+          opacity: 0;
+          transform: translateY(-10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .error-message strong {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 16px;
+      }
+
+      .error-close {
+        float: right;
+        cursor: pointer;
+        font-size: 20px;
+        line-height: 1;
+        color: #721c24;
+      }
+
+      .error-close:hover {
+        color: #491217;
+      }
+
+      /* Success Message */
+      .success-message {
+        display: none;
+        background: #d4edda;
+        color: #155724;
+        padding: 15px 20px;
+        border-radius: 8px;
+        border-left: 4px solid #28a745;
+        margin-bottom: 20px;
+        animation: slideDown 0.3s ease;
+      }
+
+      .success-message.show {
+        display: block;
+      }
+
+      .meetings-section {
+        margin-top: 40px;
+      }
+
+      .section-title {
+        color: #333;
+        margin-bottom: 20px;
+        font-size: 24px;
+        padding-bottom: 10px;
+        border-bottom: 3px solid #667eea;
+      }
+
+      .meeting-card {
+        background: #f8f9fa;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-radius: 10px;
+        border-left: 5px solid #667eea;
+        text-decoration: none;
+        display: block;
+        color: inherit;
+        transition: all 0.3s;
+      }
+
+      .meeting-card:hover {
+        transform: translateX(10px);
+        background: #e9ecef;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .meeting-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 8px;
+      }
+
+      .meeting-date {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .meeting-date::before {
+        content: "📅 ";
+      }
+
+      .no-meetings {
+        text-align: center;
+        padding: 60px 20px;
+        color: #999;
+        font-size: 16px;
+      }
+
+      .no-meetings::before {
+        content: "📭";
+        display: block;
+        font-size: 48px;
+        margin-bottom: 15px;
+      }
+
+      .icon {
+        font-size: 24px;
+        margin-right: 10px;
+      }
+
+      /* Progress Bar */
+      .progress-container {
+        display: none;
+        width: 100%;
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 3px;
+        margin-top: 15px;
+        overflow: hidden;
+      }
+
+      .progress-container.show {
+        display: block;
+      }
+
+      .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+        width: 0%;
+        animation: progressAnimation 30s ease-in-out;
+      }
+
+      @keyframes progressAnimation {
+        0% {
+          width: 0%;
+        }
+        50% {
+          width: 70%;
+        }
+        100% {
+          width: 95%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+      <div class="loading-content">
+        <div class="spinner"></div>
+        <div class="loading-text">Processing Audio...</div>
+        <div class="loading-subtext">
+          This may take 30-60 seconds. Please wait.
+        </div>
+        <!-- <div class="progress-container show">
+          <div class="progress-bar"></div>
+        </div> -->
+      </div>
+    </div>
+
+    <div class="container">
+      <h1><span class="icon">🎙️</span>Meeting Productivity Enhancer</h1>
+      <p class="subtitle">
+        Convert audio to text and generate AI summaries instantly
+      </p>
+
+      <!-- Error Message -->
+      <div class="error-message" id="errorMessage">
+        <span class="error-close" onclick="hideError()">×</span>
+        <strong>⚠️ Error</strong>
+        <span id="errorText"></span>
+      </div>
+
+      <!-- Success Message -->
+      <div class="success-message" id="successMessage">
+        <strong>✓ Success</strong>
+        Processing started! Redirecting...
+      </div>
+
+      <!-- Upload Form -->
+      <div class="upload-section">
+        <form id="uploadForm" method="POST" enctype="multipart/form-data">
+          <div class="form-group">
+            <label for="title">Meeting Title</label>
+            <input
+              type="text"
+              id="title"
+              name="title"
+              placeholder="e.g., Team Standup - January 2025"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="audio">Audio File</label>
+            <input type="file" id="audio" name="audio" accept=".wav" required />
+            <div class="file-hint">
+              💡 Only WAV format supported. Max size: 100MB
+            </div>
+          </div>
+
+          <button type="submit" id="submitBtn">
+            <span class="icon">🚀</span> Upload & Process Audio
+          </button>
+        </form>
+      </div>
+
+      <!-- Meetings List -->
+      <div class="meetings-section">
+        <h2 class="section-title">📋 Recent Meetings</h2>
+
+        {% if meetings %} {% for meeting in meetings %}
+        <a href="/meeting/{{ meeting.id }}" class="meeting-card">
+          <div class="meeting-title">{{ meeting.title }}</div>
+          <div class="meeting-date">{{ meeting.created_at }}</div>
+        </a>
+        {% endfor %} {% else %}
+        <div class="no-meetings">
+          No meetings yet. Upload your first audio file to get started!
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <script>
+      const form = document.getElementById("uploadForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const loadingOverlay = document.getElementById("loadingOverlay");
+      const errorMessage = document.getElementById("errorMessage");
+      const errorText = document.getElementById("errorText");
+      const successMessage = document.getElementById("successMessage");
+
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        // Hide previous messages
+        hideError();
+        hideSuccess();
+
+        // Validate form
+        const title = document.getElementById("title").value.trim();
+        const audioFile = document.getElementById("audio").files[0];
+
+        if (!title) {
+          showError("Please enter a meeting title");
+          return;
+        }
+
+        if (!audioFile) {
+          showError("Please select an audio file");
+          return;
+        }
+
+        // Validate file type
+        if (!audioFile.name.toLowerCase().endsWith(".wav")) {
+          showError(
+            "Only WAV files are supported. Please convert your audio file to WAV format."
+          );
+          return;
+        }
+
+        // Validate file size (100MB max)
+        const maxSize = 100 * 1024 * 1024; // 100MB in bytes
+        if (audioFile.size > maxSize) {
+          showError(
+            "File size exceeds 100MB. Please use a smaller audio file."
+          );
+          return;
+        }
+
+        // Show loading
+        showLoading();
+        submitBtn.disabled = true;
+
+        // Submit form
+        const formData = new FormData(form);
+
+        fetch("/upload", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => {
+            if (!response.ok) {
+              return response.text().then((text) => {
+                throw new Error(text || "Upload failed");
+              });
+            }
+            return response;
+          })
+          .then((response) => {
+            // Success - redirect
+            hideLoading();
+            showSuccess();
+            setTimeout(() => {
+              window.location.href = response.url;
+            }, 1000);
+          })
+          .catch((error) => {
+            hideLoading();
+            submitBtn.disabled = false;
+            showError(
+              error.message || "An error occurred while processing the audio"
+            );
+          });
+      });
+
+      function showLoading() {
+        loadingOverlay.classList.add("show");
+      }
+
+      function hideLoading() {
+        loadingOverlay.classList.remove("show");
+      }
+
+      function showError(message) {
+        errorText.textContent = message;
+        errorMessage.classList.add("show");
+
+        // Auto-hide after 10 seconds
+        setTimeout(hideError, 10000);
+      }
+
+      function hideError() {
+        errorMessage.classList.remove("show");
+      }
+
+      function showSuccess() {
+        successMessage.classList.add("show");
+      }
+
+      function hideSuccess() {
+        successMessage.classList.remove("show");
+      }
+
+      // File input change handler - show selected filename
+      document.getElementById("audio").addEventListener("change", function (e) {
+        const fileName = e.target.files[0]?.name;
+        if (fileName) {
+          console.log("Selected file:", fileName);
+        }
+      });
+    </script>
+  </body>
+</html>
