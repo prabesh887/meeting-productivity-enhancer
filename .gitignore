@@ -58,3 +58,9 @@ Thumbs.db
 .env.local
 .env.dev
 .env.prod
+.env
+
+
+# ===============================
+ffmpeg/
+./ffmpeg_build/

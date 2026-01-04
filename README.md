@@ -1,6 +1,194 @@
-# Meeting Productivity Enhancer
+# 🎙️ Meeting Productivity Enhancer
 
-Convert meeting audio to text and generate AI summaries automatically.
+An **offline-first AI-powered meeting assistant** that transcribes audio/video files and generates concise summaries using **OpenAI Whisper** and **Hugging Face Transformers**.
+
+Built with **Flask + SQLite**, designed for **local usage, learning, and extensibility**.
+
+---
+
+## ✨ Features
+
+- ✅ **Offline speech-to-text** using Whisper (after initial setup)
+- ✅ **AI-generated meeting summaries**
+- ✅ **Supports audio & video files**
+- ✅ **Chunked summarization** (handles long meetings safely)
+- ✅ **SQLite database** (no external DB required)
+- ✅ **Bundled FFmpeg support** (Windows / macOS Intel / macOS ARM / Linux)
+- ✅ **Clean & documented codebase** (easy for other devs to understand)
+
+---
+
+## 🧠 How It Works (High-Level Flow)
+
+1. User uploads an **audio or video file**
+2. File is temporarily saved to `/uploads`
+3. **Whisper** transcribes speech → text
+4. Transcript is **chunked** (to avoid model limits)
+5. **Hugging Face summarizer** generates summary
+6. Transcript + summary are saved to **SQLite**
+7. User can view past meetings in the browser
+
+---
+
+## 📋 Prerequisites
+
+Before starting, ensure you have:
+
+- **Python 3.8 or higher**
+- **~3 GB free disk space** (models + dependencies)
+- **Internet connection (first run only)**
+
+> After the first run, transcription & summarization work **offline**.
+
+---
+
+## 📦 Supported File Types
+
+| Type  | Extensions                                      |
+| ----- | ----------------------------------------------- |
+| Audio | `.wav`, `.mp3`, `.m4a`, `.aac`, `.flac`, `.ogg` |
+| Video | `.mp4`, `.webm`                                 |
+
+- **Max file size:** 100 MB (configurable)
+- **Length:** Tested up to ~2 hours
+- **Language:** English by default (configurable)
+
+---
+
+## 🚀 Installation Guide
+
+### 1️⃣ Clone or Download Project
+
+```bash
+git clone <your-repo-url>
+cd meeting-productivity-enhancer
+```
+
+---
+
+## 🪟 Windows Setup
+
+### Step 1: Install Python
+
+1. Download from: [https://www.python.org/downloads/](https://www.python.org/downloads/)
+2. Run installer
+3. ✅ **Check “Add Python to PATH”**
+4. Restart your PC
+
+Verify:
+
+```cmd
+python --version
+```
+
+---
+
+### Step 2: FFmpeg (Two Options)
+
+#### ✅ Option A: Bundled FFmpeg (Recommended)
+
+If your project includes the `ffmpeg/` folder:
+
+```
+ffmpeg/
+ ├── windows/bin/ffmpeg.exe
+ ├── mac/arm64/ffmpeg
+ ├── mac/intel/ffmpeg
+ └── linux/ffmpeg
+```
+
+👉 **Nothing to install manually**
+The app auto-detects and configures FFmpeg.
+
+---
+
+#### 🔧 Option B: Install FFmpeg Manually
+
+```cmd
+choco install ffmpeg
+```
+
+Verify:
+
+```cmd
+ffmpeg -version
+```
+
+---
+
+### Step 3: Virtual Environment
+
+```cmd
+python -m venv venv
+venv\Scripts\activate
+```
+
+---
+
+### Step 4: Install Dependencies
+
+```cmd
+pip install -r requirements.txt
+```
+
+> ⏱️ Takes ~10–20 minutes (PyTorch + ML models)
+
+---
+
+### Step 5: Run Application
+
+```cmd
+python app.py
+```
+
+Open browser:
+
+👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
+
+---
+
+## 🍎 macOS Setup
+
+### Step 1: Python
+
+```bash
+python3 --version
+```
+
+If missing, install from python.org.
+
+---
+
+### Step 2: FFmpeg
+
+```bash
+brew install ffmpeg
+```
+
+Or use bundled FFmpeg if included.
+
+---
+
+### Step 3: Setup Project
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
+
+---
+
+## 🐧 Linux Setup
+
+```bash
+sudo apt install python3 python3-venv ffmpeg
+python3 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+python app.py
+```
 
 ---
 
@@ -8,316 +196,158 @@ Convert meeting audio to text and generate AI summaries automatically.
 
 ```
 meeting-productivity-enhancer/
-├── app.py                  # Main application
-├── requirements.txt        # Python packages
+│
+├── app.py                  # Main Flask app (fully documented)
+├── requirements.txt        # Python dependencies
 ├── README.md               # This file
-├── templates/              # HTML files
-│   ├── index.html
-│   └── meeting.html
-├── uploads/                # Audio files (auto-created)
-└── meetings.db             # SQLite database (auto-created)
+│
+├── templates/
+│   ├── index.html          # Upload + meetings list
+│   └── meeting.html        # Transcript + summary view
+│
+├── uploads/                # Temporary uploads (auto-created)
+├── meetings.db             # SQLite DB (auto-created)
+└── ffmpeg/                 # Optional bundled FFmpeg binaries
 ```
 
 ---
 
-## 🚀 Installation & Setup
+## 🧪 How to Use
 
-### Step 1: Install Python
+1. Start the app
+2. Open browser → [http://127.0.0.1:5000](http://127.0.0.1:5000)
+3. Enter meeting title
+4. Upload audio/video
+5. Wait for processing
+6. View transcript & summary
 
-Download and install **Python 3.8 or higher** from:
-[https://www.python.org/downloads/](https://www.python.org/downloads/)
+⏱️ Processing time depends on:
 
-⚠️ **Important:**
-Check **“Add Python to PATH”** during installation.
-
-Verify installation:
-
-```bash
-python --version
-```
-
----
-
-### Step 2: Clone the Project from GitHub
-
-Open a terminal and run:
-
-```bash
-git clone https://github.com/YOUR_USERNAME/meeting-productivity-enhancer.git
-cd meeting-productivity-enhancer
-```
-
-> Replace `YOUR_USERNAME` with your GitHub username.
-
-If Git is not installed, download it from:
-[https://git-scm.com/downloads](https://git-scm.com/downloads)
+- File length
+- CPU speed
+- Whisper model size
 
 ---
 
-### Step 3: Create a Virtual Environment
+## ⚙️ Configuration (app.py)
 
-```bash
-python -m venv venv
-```
-
----
-
-### Step 4: Activate the Virtual Environment
-
-**Windows (Command Prompt):**
-
-```bash
-venv\Scripts\activate
-```
-
-**Mac / Linux:**
-
-```bash
-source venv/bin/activate
-```
-
-You should see `(venv)` in your terminal.
-
----
-
-### Step 5: Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-This installs:
-
-- Flask (web framework)
-- SpeechRecognition (audio → text)
-
----
-
-## ▶️ How to Run the Project
-
-### Step 6: Start the Application
-
-```bash
-python app.py
-```
-
-You should see:
-
-```
-==================================================
-Meeting Productivity Enhancer
-==================================================
-
-✓ Database initialized
-✓ Server starting...
-✓ Open: http://127.0.0.1:5000
-
-Press CTRL+C to stop
-```
-
----
-
-### Step 7: Open in Browser
-
-Open your browser and go to:
-
-👉 **[http://127.0.0.1:5000](http://127.0.0.1:5000)**
-
----
-
-## 🎯 How to Use
-
-1. **Enter Meeting Title**
-   Example: `Team Meeting - Jan 2025`
-
-2. **Upload WAV Audio File**
-
-   - Only `.wav` format supported
-   - Ensure clear speech
-
-3. **Click “Upload & Process”**
-
-   - Processing takes ~30–60 seconds
-
-4. **View Results**
-
-   - AI-generated summary
-   - Full transcript
-   - Saved meeting history
-
----
-
-## 🎤 Preparing Audio Files
-
-### Supported Format: WAV only
-
-**Why WAV?**
-
-- Best speech recognition quality
-- No extra codecs needed
-- Native Python support
-
-### How to Get WAV Files
-
-**Option 1: Record as WAV**
-
-- Windows: Voice Recorder → Export as WAV
-- Mac: QuickTime Player → Audio Recording → Export as WAV
-
-**Option 2: Convert Existing Audio**
-
-- Free online converter:
-  [https://cloudconvert.com/mp3-to-wav](https://cloudconvert.com/mp3-to-wav)
-
-**Option 3: Audacity (Free Software)**
-
-- [https://www.audacityteam.org/](https://www.audacityteam.org/)
-- File → Export → WAV
-
----
-
-## 🧪 Testing
-
-### Sample Test Script
-
-Say:
-
-```
-This is a test of the meeting productivity system.
-We discussed the project timeline today.
-The deadline for completion is next Friday.
-John will send the final report by end of week.
-```
-
-### Expected Output
-
-- **Transcript:** Complete spoken text
-- **Summary:** First 2 sentences + last sentence
-
----
-
-## 🛠️ Technology Stack
-
-- **Backend:** Python 3.8+ (Flask)
-- **Database:** SQLite
-- **Speech-to-Text:** Google Speech Recognition API
-- **Frontend:** HTML + CSS
-
----
-
-## 🔧 Troubleshooting
-
-### ❌ “python is not recognized”
-
-Reinstall Python and check **Add Python to PATH**
-
----
-
-### ❌ “Could not convert audio to text”
-
-**Fixes:**
-
-- Use WAV format only
-- Reduce background noise
-- Ensure clear speech
-- Use shorter audio files (under 10 minutes recommended)
-
----
-
-### ❌ Port 5000 already in use
-
-Change port in `app.py`:
+### Change Whisper Model
 
 ```python
-app.run(debug=True, port=5001)
+whisper.load_model("tiny")    # Fastest, least accurate
+whisper.load_model("base")    # Default (recommended)
+whisper.load_model("small")   # Better accuracy, slower
 ```
 
 ---
 
-### ❌ Virtual environment not activating
+### Change Language
 
-- **Windows:** Use Command Prompt (not PowerShell)
-- **Mac/Linux:** Use `source venv/bin/activate`
-
----
-
-## 📊 Features
-
-✅ Upload WAV audio files
-✅ Automatic speech-to-text
-✅ AI-generated summaries
-✅ SQLite database storage
-✅ Meeting history view
-✅ Simple, clean UI
-✅ No paid services required
-
----
-
-## 🎓 For College Projects
-
-Demonstrates:
-
-- Flask web development
-- Audio processing
-- AI/ML integration
-- Database operations
-- Full-stack workflow
-
----
-
-## 🔒 Privacy & Data
-
-- All data stored locally
-- Audio files saved in `uploads/`
-- Transcription uses Google API (internet required)
-- No analytics or tracking
-
----
-
-## 📝 Development Notes
-
-### Stop the Server
-
-```bash
-CTRL + C
+```python
+model.transcribe(path, language="en")
+model.transcribe(path, language="es")
+model.transcribe(path)  # auto-detect
 ```
 
-### Deactivate Virtual Environment
+---
 
-```bash
-deactivate
+### Change Max Upload Size
+
+```python
+MAX_FILE_SIZE = 200 * 1024 * 1024  # 200 MB
 ```
 
-### Restart the Project
+---
 
-```bash
-cd meeting-productivity-enhancer
-venv\Scripts\activate      # Windows
-source venv/bin/activate  # Mac/Linux
-python app.py
-```
+## 🧠 Summarization Logic (Important)
+
+- Long transcripts are **chunked by words**
+- Each chunk is summarized independently
+- Final summaries are **re-summarized** if needed
+- Prevents Transformer token limit crashes
+
+This makes the app **safe for long meetings**.
+
+---
+
+## 🐛 Troubleshooting
+
+### Whisper loads twice / memory spike
+
+✔ Fixed by **lazy model loading** + `use_reloader=False`
+
+---
+
+### FFmpeg not found
+
+- Ensure bundled FFmpeg exists
+- Or verify `ffmpeg -version`
+- Restart terminal
+
+---
+
+### Out of memory
+
+- Use smaller Whisper model (`tiny` or `base`)
+- Process shorter audio
+- Close other apps
+
+---
+
+### Slow processing
+
+- Normal on CPU
+- First run is slower (model load)
+- Later runs are faster
+
+---
+
+## 🔐 Security Notes
+
+- Designed for **local use**
+- No authentication
+- Not hardened for public deployment
+- Add auth + rate limiting before exposing publicly
+
+---
+
+## 🎓 For Students / Interviews
+
+Mention:
+
+- **Speech Recognition:** OpenAI Whisper
+- **Summarization:** Transformer-based NLP
+- **Offline-first design**
+- **Chunked inference strategy**
+- **SQLite WAL mode for concurrency**
+- **Lazy ML model loading**
+
+---
+
+## 🚧 Future Improvements
+
+- Background task queue (Celery / RQ)
+- Speaker diarization
+- Export to PDF / DOCX
+- Action items & bullet summaries
+- Authentication
+- GPU acceleration
 
 ---
 
 ## ✅ Installation Checklist
 
-- [ ] Python 3.8+ installed
-- [ ] Project cloned from GitHub
-- [ ] Virtual environment created
-- [ ] Virtual environment activated
-- [ ] Dependencies installed
+- [ ] Python 3.8+
+- [ ] FFmpeg available
+- [ ] Virtual env active
+- [ ] `pip install -r requirements.txt` completed
 - [ ] App runs without errors
-- [ ] [http://127.0.0.1:5000](http://127.0.0.1:5000) opens
-- [ ] Test audio successfully processed
+- [ ] Upload & process test file
 
 ---
 
-**Happy Coding! 🎙️✨**
+## 🎉 You’re Ready!
 
-If you want, I can also add:
+If the upload page loads and files process successfully, everything is working.
 
-- Docker support
-- Whisper (offline transcription)
-- One-command setup script
-
-Just ask.
+Happy building! 🎙️🚀
